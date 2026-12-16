@@ -1,0 +1,12 @@
+require('dotenv').config();
+const express=require('express');const helmet=require('helmet');const compression=require('compression');const path=require('path');
+const products=require('./src/routes/products');const contacts=require('./src/routes/contacts');const movements=require('./src/routes/movements');
+const app=express();const PORT=process.env.PORT||3000;app.disable('x-powered-by');
+app.use(helmet({contentSecurityPolicy:false}));app.use(compression());app.use(express.json({limit:'2mb'}));app.use(express.urlencoded({extended:false,limit:'1mb'}));
+app.get('/api/health',(req,res)=>res.json({status:'ok',application:'Sistema de Gestão',timestamp:new Date().toISOString()}));
+app.get('/api/config',(req,res)=>res.json({supabaseUrl:process.env.SUPABASE_URL||'',supabaseAnonKey:process.env.SUPABASE_ANON_KEY||''}));
+app.use('/api/products',products);app.use('/api/contacts',contacts);app.use('/api/movements',movements);
+app.use(express.static(path.join(__dirname,'public')));
+app.get('/{*splat}',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
+app.use((err,req,res,next)=>{console.error(err);res.status(500).json({error:'Erro interno do servidor.'});});
+app.listen(PORT,'0.0.0.0',()=>console.log(`Sistema de Gestão iniciado na porta ${PORT}`));
